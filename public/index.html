@@ -4,38 +4,38 @@
 <title>양세찬 게임</title>
 <meta name="description" content="내 이마에 붙은 제시어를 나만 몰라요. 질문해서 맞혀 보세요.">
 <meta property="og:title" content="양세찬 게임 한 판 하자"><meta property="og:description" content="내 이마에 붙은 제시어, 나만 몰라요. 눌러서 바로 입장!">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='13' fill='%23f4b98a'/%3E%3Crect x='6' y='3' width='20' height='11' fill='%23e3342f'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='13' fill='%23f5d9c0'/%3E%3Crect x='6' y='3' width='20' height='11' fill='%23a65a45'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
-:root{color-scheme:light;--y:#ffd21c;--ink:#1d1a14;--red:#d92d27;--blue:#1c5bd0;--soft:#fff3bd}
+:root{color-scheme:light;--y:#f4f0e8;--ink:#4a443b;--red:#a65a45;--blue:#5b7fa6;--line:#d8d0c2;--soft:#f6f2ea}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--y);color:var(--ink);font:16px/1.5 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 h1,h2,button,.note,.code,.who{font-family:Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400}
-h1{font-size:clamp(40px,11vw,64px);line-height:1.05;margin:0}h2{font-size:22px;line-height:1.25;margin:0}p{margin:0}
-button,input{font-size:17px;min-height:48px;border-radius:12px;border:2px solid var(--ink)}
+h1{font-size:clamp(34px,8vw,44px);line-height:1.05;margin:0}h2{font-size:22px;line-height:1.25;margin:0}p{margin:0}
+button,input{font-size:17px;min-height:48px;border-radius:12px;border:1px solid var(--line)}
 button{background:#fff;color:var(--ink);padding:6px 16px;cursor:pointer}
-button.go{background:var(--red);color:#fff}button.on{background:var(--ink);color:#fff}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--red);color:#fff}button.on{background:#6f675a;color:#fff}button:disabled{opacity:.45;cursor:default}
 button.txt{border:0;background:none;text-decoration:underline;min-height:44px;padding:4px 8px;font-size:15px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 input{width:100%;padding:8px 14px;background:#fff;color:var(--ink);font-family:inherit}
 label{display:block;font-size:15px;margin-bottom:4px}
 main{max-width:1040px;margin:auto;padding:16px}
-.panel{background:#fff;border-radius:18px;padding:18px;display:grid;gap:12px}
+.panel{background:#fffdf9;border:1px solid #e8e1d5;border-radius:18px;padding:18px;display:grid;gap:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row form,.grow{flex:1 1 200px}
 form.line{display:flex;gap:8px}form.line button{flex:none}
 #home{display:grid;gap:22px;max-width:480px;padding-block:24px}
 #home svg{width:100%;max-height:40vh}
 header{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.code{font-size:26px;margin-right:auto}
-.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(clamp(98px,29%,170px),1fr));gap:20px 10px;padding:14px 0 18px}
-.p{text-align:center;position:relative;max-width:210px;width:100%;margin:auto}.p svg{display:block;width:100%;max-width:150px;margin:auto}
+.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:14px 8px;padding:8px 0 14px}
+.p{text-align:center;position:relative;max-width:120px;width:100%;margin:0 auto}.p svg{display:block;width:100%;max-width:80px;margin:auto}
 .p.off{opacity:.45}
-.note{position:absolute;left:50%;top:5%;transform:translateX(-50%) rotate(-3deg);background:#fff;border:2px solid var(--ink);box-shadow:2px 3px 0 #0003;padding:4px 8px;min-width:62%;max-width:100%;min-height:36px;display:grid;place-items:center;font-size:clamp(15px,4.2vw,21px);line-height:1.1}.note.long{font-size:15px}
-.note.me{background:var(--red);color:#fff;font-size:24px}.note.done{background:#c9f0c4}
-.who{display:inline-block;margin-top:6px;padding:1px 10px;border-radius:99px;font-size:17px}
-.turn .who{background:var(--ink);color:#fff}.turn svg{animation:hop .7s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-6px)}}
+.note{position:absolute;left:50%;top:0;transform:translateX(-50%) rotate(-2deg);background:#fff;border:1px solid #b9ae9c;border-radius:3px;box-shadow:0 1px 3px #0002;padding:3px 7px;min-width:62px;max-width:100%;width:max-content;min-height:28px;display:grid;place-items:center;font-size:16px;line-height:1.1}.note.long{font-size:15px}
+.note.me{background:var(--red);color:#fff;font-size:18px}.note.done{background:#dfe9d8}
+.who{display:inline-block;margin-top:4px;padding:1px 9px;border-radius:99px;font-size:15px}
+.turn .who{background:var(--ink);color:#fff}.turn svg{animation:hop .7s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.turn svg{animation:none}}
 .sub{font-size:14px;line-height:1.3}
-#act.live{position:sticky;bottom:8px;z-index:2;box-shadow:0 4px 18px #0003}
+#act.live{position:sticky;bottom:8px;z-index:2;box-shadow:0 2px 12px #4a443b1f}
 .q{font-size:21px;line-height:1.35;font-weight:700}
 .ans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ans button{min-height:58px;font-size:20px}
 .time{font-variant-numeric:tabular-nums;color:var(--red);font-weight:700}
@@ -46,7 +46,7 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wra
 .rank{display:grid;gap:6px;margin:0;padding:0;list-style:none}.rank li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid #ddd}.rank b{flex:0 0 3em}.rank span:last-child{margin-left:auto;font-family:Jua,sans-serif;font-size:20px;text-align:right}
 #msg{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:9;width:max-content;max-width:92vw}
 #net{background:var(--red);color:#fff;text-align:center;padding:6px}
-.theme{font:inherit;font-size:15px;min-height:44px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);padding:4px 8px}
+.theme{font:inherit;font-size:15px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:4px 8px}
 .pickt{display:flex;gap:10px;align-items:center}.pickt label{margin:0}
 .fake{display:none}
 @media(max-width:480px){header{gap:6px}header .code{font-size:20px}header button{padding:6px 10px;font-size:15px}}
@@ -120,17 +120,17 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wra
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
-const SHIRT=['#1c5bd0','#d92d27','#1e8a4c','#7a3fb5','#e8590c','#0d8a94','#c2317a','#4a4a4a','#8a5a1c','#2b8bd9','#a3231d','#4f7a12'];
-const HAIR=['#2a1c14','#5a3418','#1a1a22','#8a4a1c'],SKIN=['#f7c79b','#f0b485','#fbd5b0'];
+const SHIRT=['#8fa6bd','#c99a8b','#9bb09a','#a99bb8','#d3b08c','#8fb0b0','#c7a0b0','#a3a19c','#b8a184','#a3b8cc','#b58d84','#a9b08a'];
+const HAIR=['#5b4a40','#86684f','#4d4b52','#a07c5c'],SKIN=['#f5d9c0','#edcbb0','#f8e2cf'];
 function face(n){const h=HAIR[n%4],s=SKIN[n%3],c=SHIRT[n%12],long=n%2,g=n%5==2;
 return `<svg viewBox="0 0 140 150" aria-hidden="true">${long?`<path d="M22 66C18 8 122 8 118 66l6 52H16z" fill="${h}"/>`:''}
 <path d="M12 150c2-30 24-38 58-38s56 8 58 38z" fill="${c}"/><path d="M58 98h24v18q-12 10-24 0z" fill="${s}"/><path d="M58 104q12 9 24 0v6q-12 9-24 0z" fill="#0002"/>
 <circle cx="25" cy="72" r="8" fill="${s}"/><circle cx="115" cy="72" r="8" fill="${s}"/><path d="M27 58c0-60 86-60 86 0v18c0 40-86 40-86 0z" fill="${s}"/>
 <path d="${long?'M23 62C14-6 126-6 117 62 106 40 92 32 70 32S34 40 23 62z':'M25 56C18 2 122 2 115 56l-7-16-14-7-12 5-14-7-14 7-14-3-9 8z'}" fill="${h}"/>
-<ellipse cx="52" cy="73" rx="4.5" ry="6" fill="#1d1a14"/><ellipse cx="88" cy="73" rx="4.5" ry="6" fill="#1d1a14"/><circle cx="53.500" cy="71" r="1.500" fill="#fff"/><circle cx="89.500" cy="71" r="1.500" fill="#fff"/>
-${g?'<g fill="none" stroke="#1d1a14" stroke-width="3"><circle cx="52" cy="73" r="12"/><circle cx="88" cy="73" r="12"/><path d="M64 73h12"/></g>':''}
-<circle cx="40" cy="86" r="6" fill="#e8604055"/><circle cx="100" cy="86" r="6" fill="#e8604055"/>
-<path d="${['M58 88q12 12 24 0','M56 87h28q-4 14-14 14T56 87z','M60 92q10-6 20 0'][n%3]}" fill="${n%3==1?'#a3231d':'none'}" stroke="#1d1a14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+<ellipse cx="52" cy="73" rx="4.5" ry="6" fill="#4a443b"/><ellipse cx="88" cy="73" rx="4.5" ry="6" fill="#4a443b"/><circle cx="53.500" cy="71" r="1.500" fill="#fff"/><circle cx="89.500" cy="71" r="1.500" fill="#fff"/>
+${g?'<g fill="none" stroke="#4a443b" stroke-width="3"><circle cx="52" cy="73" r="12"/><circle cx="88" cy="73" r="12"/><path d="M64 73h12"/></g>':''}
+<circle cx="40" cy="86" r="6" fill="#e0907a44"/><circle cx="100" cy="86" r="6" fill="#e0907a44"/>
+<path d="${['M58 88q12 12 24 0','M56 87h28q-4 14-14 14T56 87z','M60 92q10-6 20 0'][n%3]}" fill="${n%3==1?'#b0695c':'none'}" stroke="#4a443b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
 const person=(look,note,name,cls='',ncls='',sub='')=>`<div class="p ${cls}">${face(look)}${note?`<div class="note ${ncls} ${note.length>3?'long':''}">${esc(note)}</div>`:''}<div class="who">${esc(name)}</div>${sub?`<div class="sub">${esc(sub)}</div>`:''}</div>`;
 $('hero').innerHTML=`<div class="stage">${person(1,'떡볶이','세모','turn')}${person(2,'?','나','','me')}${person(0,'세종대왕','네모')}</div>`;
 
