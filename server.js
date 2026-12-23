@@ -5,7 +5,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const WORDS = require('./words');
 
-const MAX_PLAYERS = 12, MAX_ROOMS = 2000, ANSWER_SEC = 25;
+const MAX_PLAYERS = 12, MAX_ROOMS = 2000, ANSWER_SEC = 40;
 const SEC = 1000, MIN = 60 * SEC;
 const TIMERS = [0, 30, 60, 90];
 const ANSWERS = ['yes', 'no', 'hmm'];
@@ -76,10 +76,11 @@ function advance(r) {
 function finish(r) { Object.assign(r, { phase: 'result', turn: null, question: null, lastWrong: null, deadline: 0, writing: {} }); }
 function closeQuestion(r) {
   const q = r.question; if (!q) return;
-  log(r, 'q', { by: q.by, name: get(r, q.by)?.name ?? '', text: q.text, answers: count(q) });
+  log(r, 'q', { by: q.by, name: get(r, q.by)?.name ?? '', text: q.text, answers: count(q),
+    replies: Object.entries(q.answers).filter(([, x]) => x.text).map(([id, x]) => ({ name: get(r, id)?.name ?? '', text: x.text })) });
   r.question = null; advance(r);
 }
-const count = (q) => Object.fromEntries(ANSWERS.map((a) => [a, Object.values(q.answers).filter((x) => x === a).length]));
+const count = (q) => Object.fromEntries(ANSWERS.map((a) => [a, Object.values(q.answers).filter((x) => x.a === a).length]));
 const voters = (r) => r.players.filter((p) => p.playing && p.id !== r.question?.by && online(p));
 function checkVotes(r) { if (r.question && Object.keys(r.question.answers).length && voters(r).every((p) => r.question.answers[p.id])) closeQuestion(r); }
 function solve(r, p) {
@@ -129,8 +130,16 @@ const actions = {
     r.turnAt = Date.now();
   },
   answer(r, p, b) {
-    need(r.question && b.turnNo === r.turnNo && p.playing && r.question.by !== p.id && ANSWERS.includes(b.a), '이미 지나간 질문이에요.');
-    r.question.answers[p.id] = b.a; checkVotes(r);
+    need(r.question && b.turnNo === r.turnNo && p.playing && r.question.by !== p.id, '이미 지나간 질문이에요.');
+    if (ANSWERS.includes(b.a)) r.question.answers[p.id] = { a: b.a };
+    else {
+      const text = clean(b.text, 40), n = norm(text), secret = norm(get(r, r.question.by).word);
+      need(text, '답을 입력해 주세요.');
+      // 한 글자 제시어(소, 달 등)는 다른 말에 흔히 섞이므로 똑같을 때만 막는다.
+      need(secret.length > 1 ? !n.includes(secret) : n !== secret, '답에 제시어가 들어 있어요! 다르게 써 주세요.');
+      r.question.answers[p.id] = { text };
+    }
+     checkVotes(r);
   },
   guess(r, p, b) {
     need(r.turn === p.id && !r.question, '내 차례에만 정답을 말할 수 있어요.');

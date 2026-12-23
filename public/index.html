@@ -42,7 +42,7 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wra
 .low{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px;align-items:start}
 .list{display:grid;gap:8px;max-height:340px;overflow-y:auto;overscroll-behavior:contain}
 .list .sys{font-size:14px;color:#6a6350}.list .q1{background:var(--soft);border-radius:10px;padding:8px 10px}.list b{margin-right:4px}
-.tally{font-weight:700;font-size:15px}.right{color:#13701c;font-weight:700}.wrong{color:var(--red)}
+.rep{font-size:15px}.tally{font-weight:700;font-size:15px}.right{color:#13701c;font-weight:700}.wrong{color:var(--red)}
 .rank{display:grid;gap:6px;margin:0;padding:0;list-style:none}.rank li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid #ddd}.rank b{flex:0 0 3em}.rank span:last-child{margin-left:auto;font-family:Jua,sans-serif;font-size:20px;text-align:right}
 #msg{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:9;width:max-content;max-width:92vw}
 #net{background:var(--red);color:#fff;text-align:center;padding:6px}
@@ -102,7 +102,7 @@ header{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wra
     <form class="line" id="joinf"><input id="room" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="방 번호" placeholder="방 번호 5자리"><button id="joinb">입장</button></form>
   </div>
   <div class="pickt"><label for="th1">화면 테마</label><select class="theme" id="th1"><option value="basic">기본</option><option value="excel">엑셀</option><option value="ai">AI 채팅</option></select></div>
-  <details class="panel"><summary>게임 방법</summary><p>1. 모두의 이마에 제시어가 붙어요. 다른 사람 것은 보이고 내 것만 안 보여요.</p><p>2. 내 차례에 “사람인가요?”처럼 예/아니오로 답할 수 있는 질문을 하나 하거나, 정답에 도전해요.</p><p>3. 나머지 사람들이 답을 눌러 주면 다음 차례로 넘어가요. 먼저 맞힐수록 순위가 높고, 끝까지 못 맞힌 사람이 꼴찌예요.</p></details>
+  <details class="panel"><summary>게임 방법</summary><p>1. 모두의 이마에 제시어가 붙어요. 다른 사람 것은 보이고 내 것만 안 보여요.</p><p>2. 내 차례에 “사람인가요?”처럼 예/아니오로 답할 수 있는 질문을 하나 하거나, 정답에 도전해요.</p><p>3. 나머지 사람들이 버튼을 누르거나 직접 답을 써 주면 다음 차례로 넘어가요. 먼저 맞힐수록 순위가 높고, 끝까지 못 맞힌 사람이 꼴찌예요.</p></details>
 </main>
 <main id="game" hidden>
   <header><span class="code" id="code"></span><select class="theme" id="th2" aria-label="화면 테마 (나에게만 적용)"><option value="basic">기본</option><option value="excel">엑셀</option><option value="ai">AI 채팅</option></select><button id="share">초대 링크</button><button class="txt" id="leave">나가기</button></header>
@@ -183,7 +183,7 @@ function draw(){
     return person(p.look,hide?'?':p.word,p.name+(p.id===S.me?' (나)':''),(p.id===S.turn?'turn ':'')+(p.online?'':'off'),hide?'me':p.rank?'done':'',state(p))}).join('');
   const k=JSON.stringify([S.phase,S.round,S.turnNo,S.host,S.question&&[S.question.mine],S.lastWrong,S.write?.id,!!S.write?.word,me.rank,me.gaveUp,
     ['lobby','result'].includes(S.phase)&&[S.settings,S.players.filter(p=>p.online).length],S.phase==='result'&&S.players.map(p=>p.id)]);
-  if(k!==key){const f=document.activeElement?.id,v=['ask','guess','word'].map(i=>[i,$(i)?.value]);const same=S.turnNo===draw.no;draw.no=S.turnNo;
+  if(k!==key){const f=document.activeElement?.id,v=['ask','guess','word','reply'].map(i=>[i,$(i)?.value]);const same=S.turnNo===draw.no;draw.no=S.turnNo;
     key=k;$('act').innerHTML=panel(me);if(same)for(const[i,x]of v)if(x&&$(i))$(i).value=x;if(f&&$(f)&&$('act').contains($(f)))$(f).focus()}
   if($('cnt')&&S.question)$('cnt').textContent=`${S.question.answered}/${S.question.total}명 답함`;
   if($('wcnt')){const g=S.players.filter(p=>p.playing);$('wcnt').textContent=`${g.filter(p=>p.hasWord).length}/${g.length}명 완료`}
@@ -192,8 +192,8 @@ function draw(){
   const mine=S.log.filter(l=>l.by===S.me&&(l.type==='q'||l.type==='wrong'));
   $('mineP').hidden=!inGame||!me.playing;$('mine').innerHTML=mine.map(line).reverse().join('')||'<p class="sys">질문하면 답이 여기에 모여요.</p>';
   clock()}
-const tally=a=>[['yes','예'],['no','아니오'],['hmm','애매']].filter(([k])=>a[k]).map(([k,t])=>`${t} ${a[k]}`).join(' · ')||'답 없음';
-const line=l=>l.type==='q'?`<div class="q1${l.by===S.me?' mine':''}"><b>${esc(l.name)}</b>${esc(l.text)}<div class="tally">${tally(l.answers)}</div></div>`
+const tally=a=>[['yes','예'],['no','아니오'],['hmm','애매']].filter(([k])=>a[k]).map(([k,t])=>`${t} ${a[k]}`).join(' · ');
+const line=l=>l.type==='q'?`<div class="q1${l.by===S.me?' mine':''}"><b>${esc(l.name)}</b>${esc(l.text)}<div class="tally">${tally(l.answers)||(l.replies.length?'':'답 없음')}</div>${l.replies.map(x=>`<div class="rep">↳ ${esc(x.name)}: ${esc(x.text)}</div>`).join('')}</div>`
   :l.type==='right'?`<div class="right">${esc(l.name)} 정답! “${esc(l.text)}” (${+l.rank}등)</div>`
   :l.type==='wrong'?`<div class="wrong">${esc(l.name)} “${esc(l.text)}” 땡!</div>`
   :l.type==='chat'?`<div class="${l.by===S.me?'mine':''}"><b>${esc(l.name)}</b>${esc(l.text)}</div>`:`<div class="sys">${esc(l.text)}</div>`;
@@ -216,7 +216,7 @@ function panel(me){const h=S.me===S.host;
   const wrong=w?(w.by===S.me?`<p class="wrong">“${esc(w.text)}” 땡!</p>`:`<div class="row"><p class="wrong grow">${esc(P(w.by)?.name)} 님의 답 “${esc(w.text)}” 땡!</p>${me.playing?btn('accept','정답으로 인정'):''}</div>`):'';
   const quitB=me.playing&&!me.rank&&!me.gaveUp?btn('giveup','포기하고 정답 보기','txt'):'';
   let b;
-  if(q)b=`<p>${mine?'내':esc(t.name)+' 님의'} 질문 ${time}</p><p class="q">${esc(q.text)}</p>`+(mine||!me.playing?`<p id="cnt"></p>`:`<div class="ans">${[['yes','예'],['no','아니오'],['hmm','애매해요']].map(([k,x])=>`<button type="button" data-ans="${k}" class="${q.mine===k?'on':''}" aria-pressed="${q.mine===k}">${x}</button>`).join('')}</div><p id="cnt"></p>`)+(mine||h?`<div class="row">${btn('next','답 그만 받고 넘기기')}</div>`:'');
+  if(q)b=`<p>${mine?'내':esc(t.name)+' 님의'} 질문 ${time}</p><p class="q">${esc(q.text)}</p>`+(mine||!me.playing?`<p id="cnt"></p>`:`<div class="ans">${[['yes','예'],['no','아니오'],['hmm','애매해요']].map(([k,x])=>`<button type="button" data-ans="${k}" class="${q.mine?.a===k?'on':''}" aria-pressed="${q.mine?.a===k}">${x}</button>`).join('')}</div>${q.mine?.text?`<p>내 답: <b>${esc(q.mine.text)}</b></p>`:''}${field('reply','직접 답 쓰기',q.mine?'바꾸기':'답하기','',40)}<p id="cnt"></p>`)+(mine||h?`<div class="row">${btn('next','답 그만 받고 넘기기')}</div>`:'');
   else if(mine)b=`<h2>내 차례예요! ${time}</h2>${field('ask','질문 (예: 사람인가요?)','질문')}${field('guess','정답은?','정답!','go',20)}<div class="row">${btn('next','말로 질문했어요, 다음 차례로')}</div>`;
   else b=`<h2>${esc(t.name)} 님 차례예요 ${time}</h2><p>질문을 기다리고 있어요.</p>${h?`<div class="row">${btn('next','차례 넘기기')}</div>`:''}`;
   return wrong+b+(quitB||h?`<div class="row">${quitB}${h?btn('end','게임 끝내기','txt'):''}</div>`:'')}
@@ -228,7 +228,7 @@ $('act').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   else if(d.set){const s=S.settings;call('settings',d.set==='cat'?{cats:s.cats.includes(d.v)?s.cats.filter(c=>c!==d.v):[...s.cats,d.v]}:{[d.set]:d.set==='timer'?+d.v:d.v})}
   else if(d.a){if((d.a==='end'||d.a==='giveup')&&!sure(b))return;call(d.a,{turnNo:S.turnNo,logId:S.lastWrong?.logId})}});
 $('act').addEventListener('submit',async e=>{e.preventDefault();const f=e.target.dataset.f,i=$(f),text=i.value.trim();if(!text||busy)return;busy=true;i.value='';
-  const ok=await call(f==='word'?'write':f,{text});busy=false;if(!ok&&$(f))$(f).value=text});
+  const ok=await call({word:'write',reply:'answer'}[f]||f,{text,turnNo:S.turnNo});busy=false;if(!ok&&$(f))$(f).value=text});
 $('chatf').onsubmit=async e=>{e.preventDefault();const text=$('chat').value.trim();if(!text)return;$('chat').value='';if(!await call('chat',{text}))$('chat').value=text};
 $('leave').onclick=async e=>{if(!sure(e.target))return;const c=cred;if(await call('leave')&&cred===c&&c)quit()};
 $('share').onclick=async()=>{const u=url();try{await navigator.clipboard.writeText(u);say('초대 링크를 복사했어요. 친구에게 붙여 넣어 주세요.')}catch{say(u)}};

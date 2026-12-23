@@ -60,6 +60,19 @@ test('질문 중 답할 사람이 나가면 남은 답으로 마감, 시간 초�
   assert.equal(r.turnNo, no + 1);
   r.deadline = 1; await new Promise((k) => setTimeout(k, 1200)); assert.equal(r.turnNo, no + 2);
 });
+test('주관식 답변: 기록에 남고, 제시어가 든 답은 막는다', async () => {
+  const { cs, r } = await setup(3);
+  await cs[0].do('start');
+  const c = cur(cs, r), o = cs.filter((x) => x !== c), turnNo = r.turnNo;
+  r.players.find((p) => p.id === c.s.me).word = '호랑이';
+  await c.do('ask', { text: '어디 살아요?' });
+  assert.equal((await o[0].do('answer', { text: '호 랑이잖아', turnNo })).status, 400);
+  assert.equal((await o[0].do('answer', { text: ' ', turnNo })).status, 400);
+  await o[0].do('answer', { text: '산에 살아요', turnNo }); assert.equal(o[0].s.question.mine.text, '산에 살아요');
+  await o[1].do('answer', { a: 'hmm', turnNo });
+  const q = c.s.log.find((l) => l.type === 'q');
+  assert.deepEqual(q.answers, { yes: 0, no: 0, hmm: 1 }); assert.deepEqual(q.replies.map((x) => x.text), ['산에 살아요']);
+});
 test('잘못된 입력을 막는다', async () => {
   assert.equal((await api('join', { room: '1', name: 'a' })).status, 400);
   assert.equal((await api('create', { name: ' ' })).status, 400);
