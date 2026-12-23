@@ -22,7 +22,7 @@ const need = (ok, msg) => { if (!ok) throw new Bad(msg); };
 function newRoom() {
   need(rooms.size < MAX_ROOMS, '지금은 방이 너무 많아요. 잠시 뒤에 다시 해 주세요.');
   let code; do code = String(crypto.randomInt(10000, 100000)); while (rooms.has(code));
-  const r = { code, players: [], host: null, phase: 'lobby', settings: { mode: 'auto', cats: Object.keys(WORDS), timer: 0 },
+  const r = { code, players: [], host: null, phase: 'lobby', topic: null, settings: { mode: 'auto', same: true, cats: Object.keys(WORDS), timer: 0 },
     order: [], turn: null, turnNo: 0, question: null, lastWrong: null, deadline: 0, writing: {}, log: [], logId: 0, used: new Set(), round: 0, touched: Date.now() };
   rooms.set(code, r); return r;
 }
@@ -44,9 +44,10 @@ const active = (r) => r.order.map((id) => get(r, id)).filter((p) => p && p.playi
 function log(r, type, o) { r.log.push({ id: ++r.logId, type, ...o }); if (r.log.length > 300) r.log.shift(); }
 
 function randomWord(r) {
-  const all = r.settings.cats.flatMap((c) => WORDS[c]);
+  const now = new Set(r.players.map((p) => p.word));
+  const all = (r.topic ? [r.topic] : r.settings.cats).flatMap((c) => WORDS[c]).filter((x) => !now.has(x));
   let left = all.filter((x) => !r.used.has(x));
-  if (!left.length) { r.used.clear(); left = all; }
+  if (!left.length) { all.forEach((x) => r.used.delete(x)); left = all; }
   const x = pick(left); r.used.add(x); return x;
 }
 function start(r) {
@@ -55,6 +56,8 @@ function start(r) {
   for (const p of r.players) Object.assign(p, { playing: now.includes(p), word: null, rank: 0, gaveUp: false });
   Object.assign(r, { order: shuffle(now.map((p) => p.id)), log: [], question: null, lastWrong: null, writing: {}, turn: null, deadline: 0 });
   r.round++;
+  const cats = r.settings.cats, fresh = cats.filter((c) => c !== r.topic); // 같은 주제가 연달아 나오지 않게
+  r.topic = r.settings.same ? pick(fresh.length ? fresh : cats) : null;
   if (r.settings.mode === 'write') {
     r.phase = 'writing';
     const c = shuffle(r.order); c.forEach((id, i) => { r.writing[id] = c[(i + 1) % c.length]; });
@@ -108,6 +111,7 @@ const actions = {
     need(p.id === r.host && ['lobby', 'result'].includes(r.phase), '방장만 바꿀 수 있어요.');
     const s = r.settings;
     if (['auto', 'write'].includes(b.mode)) s.mode = b.mode;
+    if (typeof b.same === 'boolean') s.same = b.same;
     if (TIMERS.includes(b.timer)) s.timer = b.timer;
     if (Array.isArray(b.cats)) { const c = Object.keys(WORDS).filter((x) => b.cats.includes(x)); need(c.length, '주제를 하나 이상 골라 주세요.'); s.cats = c; }
   },
@@ -174,7 +178,7 @@ function view(r, me) {
   const q = r.question;
   const target = get(r, r.writing[me.id]);
   return {
-    code: r.code, me: me.id, host: r.host, phase: r.phase, settings: r.settings, allCats: Object.keys(WORDS), round: r.round,
+    code: r.code, me: me.id, host: r.host, phase: r.phase, settings: r.settings, allCats: Object.keys(WORDS), round: r.round, topic: r.phase === 'lobby' ? null : r.topic,
     turn: r.turn, turnNo: r.turnNo, left: r.deadline ? Math.max(0, r.deadline - Date.now()) : null,
     players: r.players.map((p) => ({
       id: p.id, name: p.name, look: p.look, online: online(p), playing: p.playing, rank: p.rank, gaveUp: p.gaveUp, hasWord: !!p.word,

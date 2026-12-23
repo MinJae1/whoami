@@ -73,6 +73,22 @@ test('주관식 답변: 기록에 남고, 제시어가 든 답은 막는다', as
   const q = c.s.log.find((l) => l.type === 'q');
   assert.deepEqual(q.answers, { yes: 0, no: 0, hmm: 1 }); assert.deepEqual(q.replies.map((x) => x.text), ['산에 살아요']);
 });
+test('모두 같은 주제: 전원이 한 주제에서 겹치지 않게 받고, 다음 판은 다른 주제가 나온다', async () => {
+  const WORDS = require('./words');
+  const { cs, r } = await setup(4);
+  let last = null;
+  for (let i = 0; i < 40; i++) {
+    await cs[0].do('start');
+    assert(r.topic && r.topic !== last); last = r.topic;
+    assert.equal(cs[1].s.topic, r.topic);
+    assert(r.players.every((p) => WORDS[r.topic].includes(p.word)));
+    assert.equal(new Set(r.players.map((p) => p.word)).size, 4);
+    await cs[0].do('end');
+  }
+  await cs[0].do('settings', { cats: ['음식'] }); await cs[0].do('start'); assert.equal(r.topic, '음식'); await cs[0].do('end');
+  await cs[0].do('start'); assert.equal(r.topic, '음식'); await cs[0].do('end');
+  await cs[0].do('settings', { same: false }); await cs[0].do('start'); assert.equal(r.topic, null);
+});
 test('잘못된 입력을 막는다', async () => {
   assert.equal((await api('join', { room: '1', name: 'a' })).status, 400);
   assert.equal((await api('create', { name: ' ' })).status, 400);
